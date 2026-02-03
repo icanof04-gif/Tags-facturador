@@ -20,16 +20,16 @@ public class Facturador {
     private static final double PORCENTAJE_IVA = 0.21;
     private static final double MULTIPLICADOR_CON_IVA = 1.21;
 
-    // Datos del sistema
-    static String[][] repertorio = {
+    // Datos del sistema con nombres más descriptivos
+    static String[][] catalogoConciertos = {
         {"Tributo Robe", "heavy"},
         {"Homaneje Queen", "rock"},
         {"Magia Knoppler", "rock"},
         {"Demonios Rojos", "heavy"}
     };
 
-    static Integer[][] actuaciones = {{0, 2000}, {2, 1200}, {0, 950}, {3, 1140}};
-    static String cliente = "Ayuntamiento de Badajoz";
+    static Integer[][] actuacionesRealizadas = {{0, 2000}, {2, 1200}, {0, 950}, {3, 1140}};
+    static String nombreCliente = "Ayuntamiento de Badajoz";
 
     // Constructor
     public Facturador() {
@@ -47,43 +47,43 @@ public class Facturador {
 
     public static void procesarFacturacion() throws Exception {
         Double totalFactura = 0d;
-        Integer creditos = 0;
+        Integer creditosObtenidos = 0;
 
         System.out.println("FACTURA DE ACTUACIONES");
-        System.out.println("Cliente: " + cliente);
+        System.out.println("Cliente: " + nombreCliente);
 
-        for (int i = 0; i < actuaciones.length; i++) {
-            Integer iConcierto = actuaciones[i][0];
-            int asistentes = actuaciones[i][1];
-            String tipoConcierto = repertorio[iConcierto][1];
+        for (int indiceActuacion = 0; indiceActuacion < actuacionesRealizadas.length; indiceActuacion++) {
+            Integer indiceConcierto = actuacionesRealizadas[indiceActuacion][0];
+            int asistentes = actuacionesRealizadas[indiceActuacion][1];
+            String tipoConcierto = catalogoConciertos[indiceConcierto][1];
 
             Double importeActuacion = calcularImporteActuacion(tipoConcierto, asistentes);
             totalFactura += importeActuacion;
 
-            creditos += calcularCreditos(tipoConcierto, asistentes);
+            creditosObtenidos += calcularCreditos(tipoConcierto, asistentes);
 
-            System.out.println("\tConcierto: " + repertorio[iConcierto][0]);
+            System.out.println("\tConcierto: " + catalogoConciertos[indiceConcierto][0]);
             System.out.println("\t\tAsistentes: " + asistentes);
         }
         System.out.println("BASE IMPONIBLE: " + totalFactura + " euros");
         System.out.printf("IVA (21%%): %.2f euros\n", totalFactura * PORCENTAJE_IVA);
         System.out.printf("TOTAL FACTURA: %.2f euros\n", totalFactura * MULTIPLICADOR_CON_IVA);
-        System.out.println("Créditos obtenidos: " + creditos);
+        System.out.println("Créditos obtenidos: " + creditosObtenidos);
     }
 
-    private static Double calcularImporteActuacion(String tipo, int asistentes) throws Exception {
+    private static Double calcularImporteActuacion(String tipoConcierto, int numeroAsistentes) throws Exception {
         Double importeActuacion = 0d;
 
-        switch (tipo) {
+        switch (tipoConcierto) {
             case "heavy":
                 importeActuacion = PRECIO_BASE_HEAVY;
-                if (asistentes > UMBRAL_ASISTENTES_HEAVY)
-                    importeActuacion += PRECIO_EXTRA_POR_ASISTENTE_HEAVY * (asistentes - UMBRAL_ASISTENTES_HEAVY);
+                if (numeroAsistentes > UMBRAL_ASISTENTES_HEAVY)
+                    importeActuacion += PRECIO_EXTRA_POR_ASISTENTE_HEAVY * (numeroAsistentes - UMBRAL_ASISTENTES_HEAVY);
                 break;
             case "rock":
                 importeActuacion = PRECIO_BASE_ROCK;
-                if (asistentes > UMBRAL_ASISTENTES_ROCK)
-                    importeActuacion += PRECIO_EXTRA_POR_ASISTENTE_ROCK * (asistentes - UMBRAL_ASISTENTES_ROCK);
+                if (numeroAsistentes > UMBRAL_ASISTENTES_ROCK)
+                    importeActuacion += PRECIO_EXTRA_POR_ASISTENTE_ROCK * (numeroAsistentes - UMBRAL_ASISTENTES_ROCK);
                 break;
             default:
                 throw new Exception("Tipo de concierto desconocido.");
@@ -91,11 +91,11 @@ public class Facturador {
         return importeActuacion;
     }
 
-    private static Integer calcularCreditos(String tipo, int asistentes) {
+    private static Integer calcularCreditos(String tipoConcierto, int numeroAsistentes) {
         Integer creditos = 0;
-        creditos += Math.max(asistentes - UMBRAL_CREDITOS, 0);
-        if (tipo.equals("heavy"))
-            creditos += asistentes / DIVISOR_CREDITOS_HEAVY;
+        creditos += Math.max(numeroAsistentes - UMBRAL_CREDITOS, 0);
+        if (tipoConcierto.equals("heavy"))
+            creditos += numeroAsistentes / DIVISOR_CREDITOS_HEAVY;
         return creditos;
     }
 }
