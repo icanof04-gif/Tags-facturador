@@ -1,3 +1,6 @@
+import java.util.Arrays;
+import java.util.List;
+
 public class Facturador {
 
     // Enum para tipos de concierto
@@ -36,29 +39,63 @@ public class Facturador {
         }
     }
     
+    // Clase para representar un concierto
+    public static class Concierto {
+        private final String nombre;
+        private final TipoConcierto tipo;
+        
+        public Concierto(String nombre, TipoConcierto tipo) {
+            this.nombre = nombre;
+            this.tipo = tipo;
+        }
+        
+        public String getNombre() { return nombre; }
+        public TipoConcierto getTipo() { return tipo; }
+    }
+    
+    // Clase para representar una actuación
+    public static class Actuacion {
+        private final Concierto concierto;
+        private final int asistentes;
+        
+        public Actuacion(Concierto concierto, int asistentes) {
+            this.concierto = concierto;
+            this.asistentes = asistentes;
+        }
+        
+        public Concierto getConcierto() { return concierto; }
+        public int getAsistentes() { return asistentes; }
+    }
+    
     // Constantes para cálculo de créditos
     private static final int UMBRAL_CREDITOS = 500;
     
     // Constantes para IVA
     private static final double PORCENTAJE_IVA = 0.21;
     private static final double MULTIPLICADOR_CON_IVA = 1.21;
-
+    
     // Datos del sistema
-    static String[][] catalogoConciertos = {
-        {"Tributo Robe", "heavy"},
-        {"Homaneje Queen", "rock"},
-        {"Magia Knoppler", "rock"},
-        {"Demonios Rojos", "heavy"}
-    };
-
-    static Integer[][] actuacionesRealizadas = {{0, 2000}, {2, 1200}, {0, 950}, {3, 1140}};
+    static List<Concierto> catalogoConciertos = Arrays.asList(
+        new Concierto("Tributo Robe", TipoConcierto.HEAVY),
+        new Concierto("Homaneje Queen", TipoConcierto.ROCK),
+        new Concierto("Magia Knoppler", TipoConcierto.ROCK),
+        new Concierto("Demonios Rojos", TipoConcierto.HEAVY)
+    );
+    
+    static List<Actuacion> actuacionesRealizadas = Arrays.asList(
+        new Actuacion(catalogoConciertos.get(0), 2000),
+        new Actuacion(catalogoConciertos.get(2), 1200),
+        new Actuacion(catalogoConciertos.get(0), 950),
+        new Actuacion(catalogoConciertos.get(3), 1140)
+    );
+    
     static String nombreCliente = "Ayuntamiento de Badajoz";
-
+    
     // Constructor
     public Facturador() {
         // Constructor vacío
     }
-
+    
     public static void main(String[] args) {
         try {
             new Facturador();
@@ -67,35 +104,34 @@ public class Facturador {
             System.err.println("Error: " + e.getMessage());
         }
     }
-
+    
     public static void procesarFacturacion() {
         Double totalFactura = 0d;
         Integer creditosObtenidos = 0;
-
+        
         System.out.println("FACTURA DE ACTUACIONES");
         System.out.println("Cliente: " + nombreCliente);
-
-        for (int indiceActuacion = 0; indiceActuacion < actuacionesRealizadas.length; indiceActuacion++) {
-            Integer indiceConcierto = actuacionesRealizadas[indiceActuacion][0];
-            int asistentes = actuacionesRealizadas[indiceActuacion][1];
-            String tipoConciertoCodigo = catalogoConciertos[indiceConcierto][1];
-            TipoConcierto tipoConcierto = TipoConcierto.fromCodigo(tipoConciertoCodigo);
-
-            Double importeActuacion = calcularImporteActuacion(tipoConcierto, asistentes);
+        
+        for (Actuacion actuacion : actuacionesRealizadas) {
+            Double importeActuacion = calcularImporteActuacion(actuacion);
             totalFactura += importeActuacion;
-
-            creditosObtenidos += calcularCreditos(tipoConcierto, asistentes);
-
-            System.out.println("\tConcierto: " + catalogoConciertos[indiceConcierto][0]);
-            System.out.println("\t\tAsistentes: " + asistentes);
+            
+            creditosObtenidos += calcularCreditos(actuacion);
+            
+            System.out.println("\tConcierto: " + actuacion.getConcierto().getNombre());
+            System.out.println("\t\tAsistentes: " + actuacion.getAsistentes());
         }
+        
         System.out.println("BASE IMPONIBLE: " + totalFactura + " euros");
         System.out.printf("IVA (21%%): %.2f euros\n", totalFactura * PORCENTAJE_IVA);
         System.out.printf("TOTAL FACTURA: %.2f euros\n", totalFactura * MULTIPLICADOR_CON_IVA);
         System.out.println("Créditos obtenidos: " + creditosObtenidos);
     }
-
-    private static Double calcularImporteActuacion(TipoConcierto tipoConcierto, int numeroAsistentes) {
+    
+    private static Double calcularImporteActuacion(Actuacion actuacion) {
+        TipoConcierto tipoConcierto = actuacion.getConcierto().getTipo();
+        int numeroAsistentes = actuacion.getAsistentes();
+        
         Double importeActuacion = tipoConcierto.getPrecioBase();
         
         if (numeroAsistentes > tipoConcierto.getUmbralAsistentes()) {
@@ -105,8 +141,11 @@ public class Facturador {
         
         return importeActuacion;
     }
-
-    private static Integer calcularCreditos(TipoConcierto tipoConcierto, int numeroAsistentes) {
+    
+    private static Integer calcularCreditos(Actuacion actuacion) {
+        TipoConcierto tipoConcierto = actuacion.getConcierto().getTipo();
+        int numeroAsistentes = actuacion.getAsistentes();
+        
         Integer creditos = Math.max(numeroAsistentes - UMBRAL_CREDITOS, 0);
         
         if (tipoConcierto.getDivisorCreditos() > 0) {
