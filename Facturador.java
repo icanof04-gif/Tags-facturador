@@ -1,26 +1,49 @@
 public class Facturador {
 
-    // Constantes para precios base
-    private static final double PRECIO_BASE_HEAVY = 4000d;
-    private static final double PRECIO_BASE_ROCK = 3000d;
-    
-    // Constantes para umbrales de asistentes
-    private static final int UMBRAL_ASISTENTES_HEAVY = 500;
-    private static final int UMBRAL_ASISTENTES_ROCK = 1000;
-    
-    // Constantes para precios adicionales por asistente
-    private static final double PRECIO_EXTRA_POR_ASISTENTE_HEAVY = 20d;
-    private static final double PRECIO_EXTRA_POR_ASISTENTE_ROCK = 30d;
+    // Enum para tipos de concierto
+    public enum TipoConcierto {
+        HEAVY("heavy", 4000d, 500, 20d, 5),
+        ROCK("rock", 3000d, 1000, 30d, 0);
+        
+        private final String codigo;
+        private final double precioBase;
+        private final int umbralAsistentes;
+        private final double precioExtraPorAsistente;
+        private final int divisorCreditos;
+        
+        TipoConcierto(String codigo, double precioBase, int umbralAsistentes, 
+                     double precioExtraPorAsistente, int divisorCreditos) {
+            this.codigo = codigo;
+            this.precioBase = precioBase;
+            this.umbralAsistentes = umbralAsistentes;
+            this.precioExtraPorAsistente = precioExtraPorAsistente;
+            this.divisorCreditos = divisorCreditos;
+        }
+        
+        public String getCodigo() { return codigo; }
+        public double getPrecioBase() { return precioBase; }
+        public int getUmbralAsistentes() { return umbralAsistentes; }
+        public double getPrecioExtraPorAsistente() { return precioExtraPorAsistente; }
+        public int getDivisorCreditos() { return divisorCreditos; }
+        
+        public static TipoConcierto fromCodigo(String codigo) {
+            for (TipoConcierto tipo : values()) {
+                if (tipo.codigo.equals(codigo)) {
+                    return tipo;
+                }
+            }
+            throw new IllegalArgumentException("Tipo de concierto desconocido: " + codigo);
+        }
+    }
     
     // Constantes para cálculo de créditos
     private static final int UMBRAL_CREDITOS = 500;
-    private static final int DIVISOR_CREDITOS_HEAVY = 5;
     
     // Constantes para IVA
     private static final double PORCENTAJE_IVA = 0.21;
     private static final double MULTIPLICADOR_CON_IVA = 1.21;
 
-    // Datos del sistema con nombres más descriptivos
+    // Datos del sistema
     static String[][] catalogoConciertos = {
         {"Tributo Robe", "heavy"},
         {"Homaneje Queen", "rock"},
@@ -45,7 +68,7 @@ public class Facturador {
         }
     }
 
-    public static void procesarFacturacion() throws Exception {
+    public static void procesarFacturacion() {
         Double totalFactura = 0d;
         Integer creditosObtenidos = 0;
 
@@ -55,7 +78,8 @@ public class Facturador {
         for (int indiceActuacion = 0; indiceActuacion < actuacionesRealizadas.length; indiceActuacion++) {
             Integer indiceConcierto = actuacionesRealizadas[indiceActuacion][0];
             int asistentes = actuacionesRealizadas[indiceActuacion][1];
-            String tipoConcierto = catalogoConciertos[indiceConcierto][1];
+            String tipoConciertoCodigo = catalogoConciertos[indiceConcierto][1];
+            TipoConcierto tipoConcierto = TipoConcierto.fromCodigo(tipoConciertoCodigo);
 
             Double importeActuacion = calcularImporteActuacion(tipoConcierto, asistentes);
             totalFactura += importeActuacion;
@@ -71,31 +95,24 @@ public class Facturador {
         System.out.println("Créditos obtenidos: " + creditosObtenidos);
     }
 
-    private static Double calcularImporteActuacion(String tipoConcierto, int numeroAsistentes) throws Exception {
-        Double importeActuacion = 0d;
-
-        switch (tipoConcierto) {
-            case "heavy":
-                importeActuacion = PRECIO_BASE_HEAVY;
-                if (numeroAsistentes > UMBRAL_ASISTENTES_HEAVY)
-                    importeActuacion += PRECIO_EXTRA_POR_ASISTENTE_HEAVY * (numeroAsistentes - UMBRAL_ASISTENTES_HEAVY);
-                break;
-            case "rock":
-                importeActuacion = PRECIO_BASE_ROCK;
-                if (numeroAsistentes > UMBRAL_ASISTENTES_ROCK)
-                    importeActuacion += PRECIO_EXTRA_POR_ASISTENTE_ROCK * (numeroAsistentes - UMBRAL_ASISTENTES_ROCK);
-                break;
-            default:
-                throw new Exception("Tipo de concierto desconocido.");
+    private static Double calcularImporteActuacion(TipoConcierto tipoConcierto, int numeroAsistentes) {
+        Double importeActuacion = tipoConcierto.getPrecioBase();
+        
+        if (numeroAsistentes > tipoConcierto.getUmbralAsistentes()) {
+            importeActuacion += tipoConcierto.getPrecioExtraPorAsistente() * 
+                              (numeroAsistentes - tipoConcierto.getUmbralAsistentes());
         }
+        
         return importeActuacion;
     }
 
-    private static Integer calcularCreditos(String tipoConcierto, int numeroAsistentes) {
-        Integer creditos = 0;
-        creditos += Math.max(numeroAsistentes - UMBRAL_CREDITOS, 0);
-        if (tipoConcierto.equals("heavy"))
-            creditos += numeroAsistentes / DIVISOR_CREDITOS_HEAVY;
+    private static Integer calcularCreditos(TipoConcierto tipoConcierto, int numeroAsistentes) {
+        Integer creditos = Math.max(numeroAsistentes - UMBRAL_CREDITOS, 0);
+        
+        if (tipoConcierto.getDivisorCreditos() > 0) {
+            creditos += numeroAsistentes / tipoConcierto.getDivisorCreditos();
+        }
+            
         return creditos;
     }
 }
